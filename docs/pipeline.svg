@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 596" role="img" aria-label="Voxeno on a laptop and a GPU desktop. On the laptop, the mic feeds the echo canceller, Silero voice detection and the end-of-turn check, Smart Turn plus a rule on the text, in Voxeno's add-ons to VoiceMode. Your recording goes to Whisper on the desktop as an mp3 over the private network and comes back as a transcript. A voice check ignores turns that aren't in your voice. Your words go on to Claude Code, which talks to Claude in Anthropic's cloud and sends its reply through converse to VoiceMode's player. The player sends the reply text, sentence by sentence, to Kokoro on the desktop and gets speech back for the speakers. Talking over it stops playback. A hook asks the desktop's gate to start the speech server.">
+<style>
+svg { --surface: #ffffff; --zone: #f4f7fa; --ink: #13202a; --muted: #566573; --line: #c5cfd8;
+    --hear: #0d7883; --hear-soft: #d4eef0; --vad: #8a6400; --vad-soft: #fbefc4; --eot: #4a7a00; --eot-soft: #e5f2cc;
+    --stt: #6447d1; --stt-soft: #e7e2fb; --llm: #0b7457; --llm-soft: #d3eee4; --tts: #b04a12; --tts-soft: #fbe3d5;
+    --plumb: #4f6274; --plumb-soft: #e3e9ee; --audio: #1d5fd0; --textp: #c02f7d; --ctl: #c42b2b; }
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+--surface: #ffffff; --zone: #f4f7fa; --ink: #13202a; --muted: #566573; --line: #c5cfd8;
+--hear: #0d7883; --hear-soft: #d4eef0; --vad: #8a6400; --vad-soft: #fbefc4; --eot: #4a7a00; --eot-soft: #e5f2cc;
+--stt: #6447d1; --stt-soft: #e7e2fb; --llm: #0b7457; --llm-soft: #d3eee4; --tts: #b04a12; --tts-soft: #fbe3d5;
+--plumb: #4f6274; --plumb-soft: #e3e9ee; --audio: #1d5fd0; --textp: #c02f7d; --ctl: #c42b2b;
+margin-top: 8px;
+color: var(--ink);
+}
+text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+.t-zone { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .04em; }
+.t-title { font-weight: 600; font-size: 13.5px; }
+.t-small { font-size: 12px; font-weight: 400; fill: var(--muted); }
+.t-tiny { font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-size: 10.5px; letter-spacing: .06em; fill: var(--muted); }
+.tag { font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-weight: 600; font-size: 10.5px; letter-spacing: .08em; fill: var(--llm); }
+.tt { font-weight: 600; font-size: 12px; }
+.tm { font-weight: 600; font-size: 12px; }
+.td { font-size: 11.5px; fill: var(--muted); }
+.ts { font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-weight: 500; font-size: 11px; }
+.tt-hear { fill: var(--hear); }
+.tt-vad { fill: var(--vad); }
+.tt-eot { fill: var(--eot); }
+.tt-stt { fill: var(--stt); }
+.tt-llm { fill: var(--llm); }
+.tt-tts { fill: var(--tts); }
+.tt-plumb { fill: var(--plumb); }
+.tl { font-size: 11.5px; font-weight: 600; }
+.tl-audio { fill: var(--audio); }
+.tl-text { fill: var(--textp); }
+.tl-ctl { fill: var(--ctl); }
+.zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.2; }
+.device { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.glyph { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.c-hear { fill: var(--hear-soft); stroke: var(--hear); stroke-width: 1.6; }
+.c-vad { fill: var(--vad-soft); stroke: var(--vad); stroke-width: 1.6; }
+.c-eot { fill: var(--eot-soft); stroke: var(--eot); stroke-width: 1.6; }
+.c-stt { fill: var(--stt-soft); stroke: var(--stt); stroke-width: 1.6; }
+.c-llm-cloud { fill: var(--llm-soft); stroke: var(--llm); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.c-tts { fill: var(--tts-soft); stroke: var(--tts); stroke-width: 1.6; }
+.c-plumb { fill: var(--plumb-soft); stroke: var(--plumb); stroke-width: 1.4; }
+.owner-fill { fill: var(--surface); stroke: var(--llm); stroke-width: 2.5; }
+.p-audio { fill: none; stroke: var(--audio); stroke-width: 3.5; }
+.p-text { fill: none; stroke: var(--textp); stroke-width: 2.5; }
+.p-ref { fill: none; stroke: var(--audio); stroke-width: 1.6; stroke-dasharray: 2 3; }
+.p-ctl { fill: none; stroke: var(--ctl); stroke-width: 2; stroke-dasharray: 6 4; }
+.m-audio { fill: var(--audio); }
+.m-text { fill: var(--textp); }
+.m-ctl { fill: var(--ctl); }
+.c-llm-key { fill: var(--llm-soft); stroke: var(--llm); stroke-width: 1.6; }
+.owner-key { fill: none; stroke: var(--llm); stroke-width: 2.5; }
+.t-key { font-size: 12.5px; fill: var(--ink); }
+</style>
+<rect width="1000" height="596" fill="#ffffff"/>
+<rect x="12" y="10" width="18" height="14" rx="4" class="c-hear"/><text x="37" y="21.5" class="t-key">echo cancel</text><rect x="134" y="10" width="18" height="14" rx="4" class="c-vad"/><text x="159" y="21.5" class="t-key">detect voice</text><rect x="263" y="10" width="18" height="14" rx="4" class="c-eot"/><text x="288" y="21.5" class="t-key">end of turn</text><rect x="385" y="10" width="18" height="14" rx="4" class="c-stt"/><text x="410" y="21.5" class="t-key">speech to text</text><rect x="528" y="10" width="18" height="14" rx="4" class="c-llm-key"/><text x="553" y="21.5" class="t-key">LLM</text><rect x="594" y="10" width="18" height="14" rx="4" class="c-tts"/><text x="619" y="21.5" class="t-key">text to speech</text><rect x="737" y="10" width="18" height="14" rx="4" class="c-plumb"/><text x="762" y="21.5" class="t-key">plumbing</text><line x1="12" y1="41" x2="40" y2="41" class="p-audio"/><text x="47" y="45.5" class="t-key">audio</text><line x1="102" y1="41" x2="130" y2="41" class="p-text"/><text x="137" y="45.5" class="t-key">text</text><line x1="185" y1="41" x2="213" y2="41" class="p-ctl"/><text x="220" y="45.5" class="t-key">control</text><rect x="289" y="34" width="18" height="14" rx="4" class="owner-key"/><text x="314" y="45.5" class="t-key">runs the loop</text>
+<g transform="translate(0,64)">
+          <defs>
+            <marker id="v-a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-audio"/></marker>
+            <marker id="v-t" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-text"/></marker>
+            <marker id="v-c" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-ctl"/></marker>
+          </defs>
+
+          <rect x="10" y="36" width="440" height="480" rx="12" class="zone"/>
+          <rect x="640" y="36" width="350" height="480" rx="12" class="zone"/>
+          <text x="26" y="62" class="t-zone">Laptop<tspan class="t-small" dx="8">VoiceMode and Claude Code</tspan></text>
+          <text x="656" y="62" class="t-zone">GPU desktop<tspan class="t-small" dx="8">speech server</tspan></text>
+          <text x="545" y="62" text-anchor="middle" class="t-small">network</text>
+          <text x="545" y="90" text-anchor="middle" class="t-tiny">PRIVATE NETWORK</text>
+          <text x="545" y="290" text-anchor="middle" class="t-tiny">INTERNET</text>
+          <text x="545" y="508" text-anchor="middle" class="t-tiny">PRIVATE NETWORK</text>
+
+          <!-- devices -->
+          <rect x="24" y="96" width="72" height="68" rx="8" class="device"/>
+          <rect x="55" y="106" width="10" height="18" rx="5" class="glyph"/>
+          <path d="M50,118 a10,10 0 0 0 20,0" class="glyph"/>
+          <line x1="60" y1="128" x2="60" y2="134" class="glyph"/>
+          <line x1="54" y1="134" x2="66" y2="134" class="glyph"/>
+          <text x="60" y="154" text-anchor="middle" class="t-small">mic</text>
+          <rect x="24" y="422" width="72" height="68" rx="8" class="device"/>
+          <path d="M49,447 h6 l8,-7 v24 l-8,-7 h-6 z" class="glyph"/>
+          <path d="M68,446 a8,8 0 0 1 0,12" class="glyph"/>
+          <path d="M71,441 a13,13 0 0 1 0,22" class="glyph"/>
+          <text x="60" y="480" text-anchor="middle" class="t-small">speakers</text>
+
+          <!-- laptop: listening stages -->
+          <rect x="110" y="96" width="94" height="68" rx="8" class="c-hear"/>
+          <text x="119" y="114" class="tt tt-hear">Echo cancel</text>
+          <text x="119" y="131" class="tm">NLMS filter</text>
+          <text x="119" y="145" class="td">Voxeno add-on</text>
+          <text x="119" y="158" class="ts">no model</text>
+
+          <rect x="216" y="96" width="94" height="68" rx="8" class="c-vad"/>
+          <text x="225" y="114" class="tt tt-vad">Detect voice</text>
+          <text x="225" y="131" class="tm">Silero VAD</text>
+          <text x="225" y="145" class="td">Voxeno add-on</text>
+          <text x="225" y="158" class="ts">2.2 MB</text>
+
+          <rect x="322" y="96" width="118" height="68" rx="8" class="c-eot"/>
+          <text x="331" y="114" class="tt tt-eot">End of turn</text>
+          <text x="331" y="131" class="tm">Smart Turn v3</text>
+          <text x="331" y="145" class="td">and a rule on text</text>
+          <text x="331" y="158" class="ts">8M &#xB7; 8.7 MB</text>
+
+          <rect x="322" y="186" width="118" height="68" rx="8" class="c-vad"/>
+          <text x="331" y="204" class="tt tt-vad">Whose voice?</text>
+          <text x="331" y="221" class="tm">ResNet34-LM</text>
+          <text x="331" y="235" class="td">only yours counts</text>
+          <text x="331" y="248" class="ts">26.5 MB</text>
+
+          <!-- laptop: Claude Code (runs the loop) -->
+          <rect x="290" y="298" width="150" height="68" rx="8" class="owner-fill"/>
+          <text x="300" y="315" class="tag">RUNS THE LOOP</text>
+          <text x="300" y="333" class="t-title">Claude Code</text>
+          <text x="300" y="347" class="td">decides when to</text>
+          <text x="300" y="360" class="td">speak and listen</text>
+
+          <!-- laptop: player -->
+          <rect x="110" y="422" width="330" height="68" rx="8" class="c-plumb"/>
+          <text x="120" y="440" class="tt tt-plumb">Player</text>
+          <text x="120" y="457" class="td">VoiceMode plays each sentence</text>
+          <text x="120" y="471" class="td">as soon as it arrives</text>
+
+          <!-- cloud -->
+          <rect x="470" y="298" width="150" height="68" rx="8" class="c-llm-cloud"/>
+          <text x="480" y="316" class="tt tt-llm">LLM</text>
+          <text x="480" y="333" class="tm">Claude</text>
+          <text x="480" y="347" class="td">Anthropic cloud</text>
+          <text x="480" y="360" class="ts">size not public</text>
+
+          <!-- desktop -->
+          <rect x="656" y="96" width="318" height="68" rx="8" class="c-stt"/>
+          <text x="666" y="114" class="tt tt-stt">Speech &#x2192; text</text>
+          <text x="666" y="131" class="tm">Whisper large-v3-turbo</text>
+          <text x="666" y="145" class="td">speech server, on the GPU</text>
+          <text x="666" y="158" class="ts">809M parameters &#xB7; 1.6 GB</text>
+
+          <rect x="656" y="298" width="180" height="68" rx="8" class="c-plumb"/>
+          <text x="666" y="316" class="tt tt-plumb">Gate</text>
+          <text x="666" y="333" class="td">starts the speech server</text>
+          <text x="666" y="347" class="td">when a voice turn begins,</text>
+          <text x="666" y="360" class="td">stops it after 15 idle min</text>
+
+          <rect x="656" y="422" width="318" height="68" rx="8" class="c-tts"/>
+          <text x="666" y="440" class="tt tt-tts">Text &#x2192; speech</text>
+          <text x="666" y="457" class="tm">Kokoro-82M</text>
+          <text x="666" y="471" class="td">speech server, on the GPU</text>
+          <text x="666" y="484" class="ts">82M parameters &#xB7; 0.35 GB</text>
+
+          <!-- audio paths -->
+          <line x1="96" y1="130" x2="108" y2="130" class="p-audio" marker-end="url(#v-a)"/>
+          <line x1="204" y1="130" x2="214" y2="130" class="p-audio" marker-end="url(#v-a)"/>
+          <line x1="310" y1="130" x2="320" y2="130" class="p-audio" marker-end="url(#v-a)"/>
+          <line x1="440" y1="116" x2="653" y2="116" class="p-audio" marker-end="url(#v-a)"/>
+          <text x="545" y="108" text-anchor="middle" class="tl tl-audio">your voice (mp3)</text>
+          <line x1="656" y1="472" x2="443" y2="472" class="p-audio" marker-end="url(#v-a)"/>
+          <text x="545" y="490" text-anchor="middle" class="tl tl-audio">speech (pcm)</text>
+          <line x1="110" y1="456" x2="98" y2="456" class="p-audio" marker-end="url(#v-a)"/>
+          <line x1="160" y1="422" x2="160" y2="167" class="p-ref" marker-end="url(#v-a)"/>
+          <text x="166" y="312" class="td">copy of the</text>
+          <text x="166" y="326" class="td">playback</text>
+
+          <!-- text paths -->
+          <line x1="656" y1="146" x2="443" y2="146" class="p-text" marker-end="url(#v-t)"/>
+          <text x="545" y="162" text-anchor="middle" class="tl tl-text">transcript</text>
+          <line x1="400" y1="164" x2="400" y2="183" class="p-text" marker-end="url(#v-t)"/>
+          <line x1="400" y1="254" x2="400" y2="295" class="p-text" marker-end="url(#v-t)"/>
+          <text x="394" y="274" text-anchor="end" class="tl tl-text">your words</text>
+          <line x1="443" y1="332" x2="467" y2="332" class="p-text" marker-start="url(#v-t)" marker-end="url(#v-t)"/>
+          <line x1="400" y1="366" x2="400" y2="419" class="p-text" marker-end="url(#v-t)"/>
+          <text x="394" y="398" text-anchor="end" class="tl tl-text">converse(reply)</text>
+          <line x1="440" y1="442" x2="653" y2="442" class="p-text" marker-end="url(#v-t)"/>
+          <text x="545" y="436" text-anchor="middle" class="tl tl-text">reply, sentence by sentence</text>
+
+          <!-- control -->
+          <line x1="277" y1="164" x2="277" y2="419" class="p-ctl" marker-end="url(#v-c)"/>
+          <text x="271" y="376" text-anchor="end" class="tl tl-ctl">you talk:</text>
+          <text x="271" y="390" text-anchor="end" class="tl tl-ctl">it stops</text>
+          <path d="M425,366 V384 H746 V369" class="p-ctl" marker-end="url(#v-c)"/>
+          <text x="545" y="400" text-anchor="middle" class="tl tl-ctl">hook: start the server</text>
+        </g>
+</svg>
