@@ -1,0 +1,20 @@
+# Python environment (about 3 GB; rebuild from native/requirements.txt) and caches
+native/.venv/
+__pycache__/
+
+# Logs written by the live gate and speech server (rotated copies end in .1, .2)
+tom/speaches-gate.log*
+native/server.log*
+native/server-console.log
+
+# Scratch audio written by native/bench.py
+native/*.wav
+
+
+# Per-machine and personal files, never published (see CLAUDE.local.md)
+voxeno.local.json
+CLAUDE.local.md
+private/
+upstream/
+.claude/worktrees/
+jerry/CLAUDE.md

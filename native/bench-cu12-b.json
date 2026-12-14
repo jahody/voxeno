@@ -1,0 +1,63 @@
+{
+  "label": "cu12-b",
+  "gpu_before_mib": 1509,
+  "ram_before_mib": {
+    "working_set": 31,
+    "private": 502
+  },
+  "import_s": 0.93,
+  "stt_load_s": 2.49,
+  "tts_load_s": 1.48,
+  "tts_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "warmup_s": 1.16,
+  "warmup_heard": "Voice server ready.",
+  "ready_after_s": 6.4,
+  "gpu_ready_mib": 4286,
+  "ram_ready_mib": {
+    "working_set": 1456,
+    "private": 5438
+  },
+  "tts_short_s": [
+    0.226,
+    0.13,
+    0.128,
+    0.128,
+    0.127
+  ],
+  "tts_short_audio_s": 1.96,
+  "tts_long_s": [
+    0.461,
+    0.4,
+    0.399,
+    0.399,
+    0.404
+  ],
+  "tts_long_audio_s": 8.47,
+  "stt_sample_mp3_s": [
+    0.325,
+    0.323,
+    0.319,
+    0.323,
+    0.325
+  ],
+  "stt_sample_mp3_text": "Hello from the desktop GPU.",
+  "stt_long_s": [
+    0.452,
+    0.448,
+    0.442,
+    0.445,
+    0.441
+  ],
+  "stt_long_text": "This is a longer test sentence for measuring Kokoro speech synthesis speed on the desktop server, so that the audio lasts around nine seconds.",
+  "gpu_after_mib": 4798,
+  "ram_after_mib": {
+    "working_set": 1491,
+    "private": 6114
+  },
+  "ram_peak_working_set_mib": 1758,
+  "gpu_used_by_stack_mib": 3289,
+  "total_s": 13.14
+}

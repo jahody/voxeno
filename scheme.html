@@ -1,0 +1,226 @@
+<title>Voxeno Voice Setup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* Layout: one 960px column, three simple framed diagrams, almost no prose */
+  --bg: #eff3f6;
+  --surface: #ffffff;
+  --raised: #f5f8fa;
+  --ink: #13202a;
+  --muted: #566573;
+  --line: #c5cfd8;
+  --voice: #1b5cc0;
+  --on-voice: #ffffff;
+  --voice-soft: #dde8f9;
+  --ctl: #955700;
+  --tail: #e2ebf5;
+  --free: #e3e8ed;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1317; --surface: #131b21; --raised: #19232b; --ink: #e1e8ed; --muted: #95a3ae;
+    --line: #2c3a45; --voice: #74a8ff; --on-voice: #0a1626; --voice-soft: #182a44;
+    --ctl: #f2a443; --tail: #122030; --free: #222d36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1317; --surface: #131b21; --raised: #19232b; --ink: #e1e8ed; --muted: #95a3ae;
+  --line: #2c3a45; --voice: #74a8ff; --on-voice: #0a1626; --voice-soft: #182a44;
+  --ctl: #f2a443; --tail: #122030; --free: #222d36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font-body); }
+*, *::before, *::after { box-sizing: border-box; }
+
+.wrap {
+  max-width: 992px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 48px;
+  display: grid; gap: 40px;
+}
+.wrap > * { min-width: 0; }
+
+h1 { font: 600 clamp(32px, 5vw, 46px)/1.05 var(--font-display); letter-spacing: -.01em; margin: 0 0 8px; text-wrap: balance; }
+.lead { font-size: 16px; color: var(--muted); margin: 0; max-width: 60ch; }
+h2 { font: 600 22px/1.2 var(--font-display); margin: 0 0 10px; text-wrap: balance; }
+
+figure { margin: 0; }
+.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-x: auto; }
+.dia { display: block; width: 100%; height: auto; min-width: 620px; }
+figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+.dia text { font-family: var(--font-body); fill: var(--ink); }
+.dia .t-h { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .04em; }
+.dia .t-title { font-weight: 600; font-size: 14px; }
+.dia .t-body { font-size: 13px; }
+.dia .t-small { font-size: 12px; fill: var(--muted); }
+.dia .t-label { font-weight: 600; font-size: 13px; }
+.dia .t-big { font-family: var(--font-mono); font-weight: 600; font-size: 17px; }
+.dia .t-seg { font-weight: 500; font-size: 13px; }
+.dia .c-ctl { fill: var(--ctl); }
+.dia .c-voice { fill: var(--voice); }
+.dia .c-on { fill: var(--on-voice); }
+.dia .c-muted { fill: var(--muted); }
+
+.panel { fill: var(--surface); stroke: var(--line); }
+.box { fill: var(--raised); stroke: var(--line); }
+.box-ctl { stroke: var(--ctl); stroke-width: 1.5; }
+.box-voice { stroke: var(--voice); stroke-width: 1.5; }
+.sub { fill: var(--voice-soft); }
+.band { fill: var(--tail); stroke: var(--line); }
+.ln { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.ln-ctl { fill: none; stroke: var(--ctl); stroke-width: 2; stroke-dasharray: 7 4; }
+.ln-voice { fill: none; stroke: var(--voice); stroke-width: 2.2; }
+.m-voice { fill: var(--voice); }
+.m-ctl { fill: var(--ctl); }
+.m-muted { fill: var(--muted); }
+.used { fill: var(--voice); }
+.free { fill: var(--free); }
+.hatch-voice { stroke: var(--voice); stroke-width: 2; }
+
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+footer code { font-family: var(--font-mono); font-size: .9em; }
+</style>
+
+<main class="wrap">
+
+<header>
+  <h1>Voxeno voice setup</h1>
+  <p class="lead">Voice mode on the laptop uses the desktop's GPU, only while you talk.</p>
+</header>
+
+<section aria-labelledby="h-how">
+  <h2 id="h-how">How it works</h2>
+  <figure>
+    <div class="frame">
+      <svg class="dia" viewBox="0 0 900 290" role="img" aria-label="On JERRY, Claude Code with VoiceMode first asks TOM's gate to wake up, then sends your voice to the speech server on TOM over Tailscale. Whisper turns voice into text, Kokoro turns Claude's reply into speech, which comes back to JERRY.">
+        <defs>
+          <marker id="a-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-voice" d="M0,1 L10,5 L0,9 z"/></marker>
+          <marker id="a-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-ctl" d="M0,1 L10,5 L0,9 z"/></marker>
+          <marker id="a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-muted" d="M0,1 L10,5 L0,9 z"/></marker>
+        </defs>
+
+        <rect class="panel" x="20" y="30" width="220" height="240" rx="14"/>
+        <text class="t-h" x="40" y="62">JERRY</text>
+        <text class="t-small" x="40" y="82">laptop</text>
+        <rect class="box" x="40" y="106" width="180" height="140" rx="10"/>
+        <text class="t-title" x="130" y="170" text-anchor="middle">Claude Code</text>
+        <text class="t-body" x="130" y="190" text-anchor="middle">+ VoiceMode</text>
+
+        <rect class="band" x="262" y="30" width="256" height="240" rx="14"/>
+        <text class="t-h" x="390" y="62" text-anchor="middle">Tailscale</text>
+        <text class="t-small" x="390" y="82" text-anchor="middle">private network</text>
+
+        <rect class="panel" x="540" y="30" width="340" height="240" rx="14"/>
+        <text class="t-h" x="560" y="62">TOM</text>
+        <text class="t-small" x="560" y="82">desktop · RTX 3060 GPU</text>
+
+        <rect class="box box-ctl" x="560" y="106" width="300" height="46" rx="8"/>
+        <text class="t-title c-ctl" x="576" y="134">gate</text>
+        <text class="t-body" x="614" y="134">starts and stops the server</text>
+
+        <line class="ln" x1="710" y1="152" x2="710" y2="170" marker-end="url(#a-m)"/>
+
+        <rect class="box box-voice" x="560" y="172" width="300" height="82" rx="10"/>
+        <text class="t-title" x="576" y="194">speech server</text>
+        <rect class="sub" x="576" y="204" width="134" height="40" rx="6"/>
+        <text class="t-body" x="588" y="220" font-weight="600">Whisper</text>
+        <text class="t-small" x="588" y="236">voice → text</text>
+        <rect class="sub" x="718" y="204" width="126" height="40" rx="6"/>
+        <text class="t-body" x="730" y="220" font-weight="600">Kokoro</text>
+        <text class="t-small" x="730" y="236">text → voice</text>
+
+        <line class="ln-ctl" x1="220" y1="128" x2="558" y2="128" marker-end="url(#a-c)"/>
+        <text class="t-label c-ctl" x="390" y="118" text-anchor="middle">① wake up</text>
+
+        <line class="ln-voice" x1="220" y1="206" x2="558" y2="206" marker-end="url(#a-v)"/>
+        <text class="t-label c-voice" x="390" y="196" text-anchor="middle">② your voice</text>
+        <line class="ln-voice" x1="558" y1="224" x2="220" y2="224" marker-end="url(#a-v)"/>
+        <text class="t-label c-voice" x="390" y="244" text-anchor="middle">Claude's voice</text>
+      </svg>
+    </div>
+    <figcaption>Only devices on the Tailscale network can reach TOM.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-uses">
+  <h2 id="h-uses">What it uses on TOM</h2>
+  <figure>
+    <div class="frame">
+      <svg class="dia" viewBox="0 0 900 132" role="img" aria-label="While voice is on, it uses about 3 of TOM's 12 GB of GPU memory and about 1.5 of its 16 GB of RAM. Both bars use the same scale.">
+        <defs>
+          <pattern id="hv" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sub" width="6" height="6"/><line class="hatch-voice" x1="0" y1="0" x2="0" y2="6"/></pattern>
+        </defs>
+        <!-- 47.5 px per GB from x=120 -->
+        <text class="t-title" x="20" y="44">GPU</text>
+        <text class="t-small" x="20" y="60">12 GB</text>
+        <rect class="used" x="120" y="26" width="152" height="34"/>
+        <text class="t-seg c-on" x="196" y="48" text-anchor="middle">voice ≈3 GB</text>
+        <rect class="free" x="272" y="26" width="418" height="34"/>
+        <text class="t-seg c-muted" x="481" y="48" text-anchor="middle">free 8.8 GB</text>
+
+        <text class="t-title" x="20" y="104">RAM</text>
+        <text class="t-small" x="20" y="120">16 GB</text>
+        <rect class="used" x="120" y="86" width="71.25" height="34"/>
+        <text class="t-seg c-on" x="155.6" y="108" text-anchor="middle">1.5 GB</text>
+        <rect class="free" x="191.25" y="86" width="688.75" height="34"/>
+        <text class="t-seg c-muted" x="535.6" y="108" text-anchor="middle">free 14.5 GB</text>
+      </svg>
+    </div>
+    <figcaption>While voice is on. When it is off, all of it is free.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-when">
+  <h2 id="h-when">When it runs</h2>
+  <figure>
+    <div class="frame">
+      <svg class="dia" viewBox="0 0 920 150" role="img" aria-label="Off until a voice turn. Starting takes about 8 seconds. Ready: each reply takes under a second. After 15 minutes with no voice, stopping takes under a second, then it is off again.">
+        <defs>
+          <marker id="b-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-ctl" d="M0,1 L10,5 L0,9 z"/></marker>
+          <marker id="b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-muted" d="M0,1 L10,5 L0,9 z"/></marker>
+        </defs>
+
+        <rect class="box" x="20" y="40" width="160" height="66" rx="10"/>
+        <text class="t-title" x="100" y="68" text-anchor="middle">Off</text>
+        <text class="t-small" x="100" y="89" text-anchor="middle">GPU + RAM free</text>
+
+        <line class="ln-ctl" x1="180" y1="73" x2="258" y2="73" marker-end="url(#b-c)"/>
+        <text class="t-small c-ctl" x="219" y="62" text-anchor="middle">voice turn</text>
+
+        <rect class="box box-ctl" x="260" y="40" width="160" height="66" rx="10"/>
+        <text class="t-title" x="340" y="66" text-anchor="middle">Starting</text>
+        <text class="t-big" x="340" y="92" text-anchor="middle">≈8 s</text>
+
+        <line class="ln" x1="420" y1="73" x2="498" y2="73" marker-end="url(#b-m)"/>
+
+        <rect class="box box-voice" x="500" y="40" width="160" height="66" rx="10"/>
+        <text class="t-title" x="580" y="66" text-anchor="middle">Ready</text>
+        <text class="t-small" x="580" y="89" text-anchor="middle">each reply &lt; 1 s</text>
+
+        <line class="ln" x1="660" y1="73" x2="738" y2="73" marker-end="url(#b-m)"/>
+        <text class="t-small" x="699" y="50" text-anchor="middle">15 min</text>
+        <text class="t-small" x="699" y="64" text-anchor="middle">no voice</text>
+
+        <rect class="box box-ctl" x="740" y="40" width="160" height="66" rx="10"/>
+        <text class="t-title" x="820" y="66" text-anchor="middle">Stopping</text>
+        <text class="t-big" x="820" y="92" text-anchor="middle">&lt; 1 s</text>
+
+        <path class="ln" d="M820,106 V132 H100 V108" marker-end="url(#b-m)"/>
+      </svg>
+    </div>
+  </figure>
+</section>
+
+<footer>Details, settings and undo steps: <code>voxeno/README.md</code>.</footer>
+
+</main>

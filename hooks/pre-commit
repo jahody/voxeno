@@ -1,0 +1,11 @@
+#!/bin/sh
+# Block commits that would publish personal details: Tailscale addresses (outside the generic
+# 100.64.0.0/10 range notation), tailnet names, Windows user home paths.
+# Enable once per clone: git config core.hooksPath hooks
+pattern='100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3}|[a-z0-9-]+\.ts\.net|[A-Za-z]:\\+Users\\+[A-Za-z]'
+hits=$(git diff --cached -U0 --diff-filter=ACM | grep '^+' | grep -v '^+++' | grep -nE "$pattern" | grep -v '100\.64\.0\.0/10')
+if [ -n "$hits" ]; then
+  echo "pre-commit: personal details in staged changes (move them to voxeno.local.json, CLAUDE.local.md or private/):" >&2
+  echo "$hits" >&2
+  exit 1
+fi

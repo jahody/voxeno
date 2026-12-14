@@ -1,0 +1,16 @@
+# Native (no Docker) speech stack on TOM, as tested on 2026-11-25 with bench.py.
+# Everything runs on CUDA 12: ctranslate2 4.9.1 (Whisper) is built for CUDA 12, and onnxruntime-gpu 1.26.0
+# (Kokoro) is the last CUDA 12 build on PyPI; 1.27 and later need CUDA 13.
+# Python 3.12 venv:  uv venv --python 3.12 .venv
+# Install order matters, because faster-whisper and kokoro-onnx pull in the CPU-only onnxruntime:
+#   uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+#   uv pip uninstall --python .venv\Scripts\python.exe onnxruntime
+#   uv pip install --python .venv\Scripts\python.exe "onnxruntime-gpu[cuda,cudnn]==1.26.0"
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+kokoro-onnx==0.6.1
+# faster-whisper 1.2.1 calls av.open(metadata_errors=...), which PyAV 19 no longer accepts
+av==15.1.0
+# ctranslate2 loads cublas64_12.dll
+nvidia-cublas-cu12==12.9.2.10
+psutil
