@@ -70,7 +70,7 @@ Measured in `fluid_sim.py` (fake speakers and mic, the real speech server on TOM
   - Whisper's typical noise hallucinations ("Thank you.") on under 1.2 s of audio count as noise. A lone "You" always does: it came back from a silent mic in the first live test.
   - A short transcript that is exactly Claude's last words, from speech that started within 0.4 s of listening, counts as Claude's echo.
   - In those cases it keeps listening.
-- **The mic stays open while Claude works** (2026-11-27; before that only for 6 s, and only after a turn that ended on a finished sentence). After every turn with speech, and after every spoken update, the add-on keeps listening for up to 120 s (`VOXENO_LATE_S`) or until Claude's next `converse` call. This covers "Sounds good. … [1 s] … can you also check the logs?" as well as anything you add while Claude thinks or runs tools.
+- **The mic stays open while Claude works** (2026-11-27; before that only for 6 s, and only after a turn that ended on a finished sentence). After every turn with speech, and after every spoken update, the add-on keeps listening for up to 15 minutes (`VOXENO_LATE_S`; 2 minutes until 2026-12-04) or until Claude's next `converse` call. This covers "Sounds good. … [1 s] … can you also check the logs?" as well as anything you add while Claude thinks or runs tools.
   - It takes one utterance after another and joins them. Each one of two or more words gets the spoken "Okay.", so you know it was heard.
   - It does not listen while the chime or the "Okay." plays, and it closes as soon as anything is spoken or a new listening step starts. Without that it heard Claude's own repeated reply (VoiceMode's "say that again") and took it for the user.
   - It ignores "All done" and "Permission needed", which JERRY's Claude Code hooks speak through the same speakers (`VOXENO_IGNORE_PHRASES`, separated by `;`).
@@ -147,7 +147,9 @@ Children, other people and videos near the microphone used to reach Claude as if
 
 - **Model:** WeSpeaker ResNet34-LM (`voxceleb_resnet34_LM.onnx`, 26.5 MB, CC BY 4.0, Hugging Face `Wespeaker/wespeaker-voxceleb-resnet34-LM`) in `%LOCALAPPDATA%\voxeno\models`.
 - **Your profile:** 256 numbers in `%LOCALAPPDATA%\voxeno\speaker.npy`, made by `voxeno_enroll.py` from 30 s of talking. The recording isn't kept. Without the profile, everyone is listened to. Make a new one for another microphone or if it starts missing you.
-- **In doubt it is you:** a turn with under 1 s of speech ("Yes.") is never rejected, and a long one only when neither its first nor its last 4 s sound like you.
+- **In doubt it is you:** an answer with under 1 s of speech ("Yes.") is never rejected, and a long one only when neither its first nor its last 4 s sound like you.
+- **Claude's own voice** can cut its reply too, when the echo canceller lets it through, and a short echo isn't enough speech for the voice check. So an interruption that only repeats words of the message being spoken (three or more in a row) is ignored and the reply goes on (`repeats_message`).
+- **A short interruption has to sound like you** (2026-12-04, after someone else's short phrases cut Claude off): with under 1 s of speech it counts only from 0.5 s of speech and a similarity of 0.2, or when it contains "stop" or "wait", from anyone. Otherwise the reply goes on. A very short "Yes." over Claude's voice is therefore missed; answers after Claude has finished are judged as before.
 - **An interruption by someone else** still cuts Claude's reply, which then goes on from the cut sentence (`VOXENO_RESUME`, at most twice per message).
 
 Measured with `speaker_eval.py` (26 s of the user, 10 synthetic voices):
@@ -168,11 +170,16 @@ Limits:
 
 ### Only English counts (2026-12-04)
 
-TOM transcribes everything as English, so your Czech words to someone else came back as made-up English. While you talk, JERRY now asks TOM's `/v1/audio/language` about the last 4 s every second, in place of the keep-warm transcriptions whose results nobody used. If the turn never reached 0.2 for English, it is ignored. The answer is there before the turn ends, so this adds no waiting.
+TOM transcribes everything as English, so words in another language, said to someone else, came back as made-up English. While you talk, JERRY now asks TOM's `/v1/audio/language` about the last 4 s every second, in place of the keep-warm transcriptions whose results nobody used. If the turn never reached 0.5 for English, it is ignored. The answer is there before the turn ends, so this adds no waiting.
 
 - It needs the speech server from this date on TOM. With an older one it stays off, and the log says so.
-- Turns of under about a second aren't checked; neither is the language of a turn that has any clearly English part.
-- **Not tried with real Czech speech yet**, nor with the new server: the limit of 0.2 is a guess (`VOXENO_ENGLISH_MIN`). `speaker_sim.py` tests the logic with a stand-in for TOM's answer.
+- A short turn ("Come here, please.") is checked at its end, together with the transcription. Below about 0.75 s of speech nothing is checked, because Whisper then takes some English for something else ("Stop." 0.01, "Yes." 0.13); from 0.8 s on, English scored 0.81 or more and Spanish, French and Italian 0.08 or less. Neither is the language of a turn that has any clearly English part.
+- Measured with `language_eval.py` on TOM's new server (synthetic voices, 1.2 to 4 s of speech): English 0.994 or more, Spanish, French and Italian 0.016 or less. A check takes about 0.5 s from JERRY, like the transcription it replaces. Live on 2026-12-04, the user's English scored 0.97 or more and other speech in the room mostly under 0.3. One turn reached 0.26 and got past the first limit of 0.2, so it is 0.5 now (`VOXENO_ENGLISH_MIN`).
+- After TOM's server is updated, reconnect VoiceMode: once it has met a server that can't tell the language, it stops asking.
+
+### Alone or with other people (2026-12-04)
+
+Both checks are only needed when others are around. When voice mode starts, Claude asks whether you are alone (a rule in `~/.claude/CLAUDE.md`) and creates or deletes `%LOCALAPPDATA%oxenolone`. While that file exists, everyone is listened to, in any language; the own-echo rule stays on. It is read at each check, so a change needs no restart, and it applies to every session on JERRY.
 
 ### `voxeno_bargein.py`: talking over Claude
 
@@ -212,11 +219,11 @@ TOM transcribes everything as English, so your Czech words to someone else came 
 | `VOXENO_SPEAKER=0` | on | everyone is listened to, not only your voice |
 | `VOXENO_SPEAKER_MIN` | 0.3 | similarity to your voice below which a turn is ignored |
 | `VOXENO_ENGLISH=0` | on | speech in any language is taken for English |
-| `VOXENO_ENGLISH_MIN` | 0.2 | English probability below which a turn is ignored |
+| `VOXENO_ENGLISH_MIN` | 0.5 | English probability below which a turn is ignored |
 | `VOXENO_DISAGREE_MS` | 1200 | silence before a turn ends when the words read as finished and the sound doesn't |
 | `VOXENO_MODELS=<folder>` | `%LOCALAPPDATA%\voxeno\models` | where the model files are |
 | `VOXENO_LISTEN_AFTER_BARGEIN=0` | on | an interrupted speak-only message returns without listening |
-| `VOXENO_LATE_S` | 120 | seconds the mic stays open after a turn or a spoken update, while Claude works (0 = off) |
+| `VOXENO_LATE_S` | 900 | seconds the mic stays open after a turn or a spoken update, while Claude works (0 = off) |
 | `VOXENO_IGNORE_PHRASES` | `All done;Permission needed` | phrases the open mic ignores (spoken by Claude Code hooks) |
 | `VOXENO_RESUME=0` | on | a reply cut by a cough or "mm-hm" is not resumed |
 | `VOXENO_CLEAN=0` | on | text is spoken as written, markdown and paths included |
@@ -256,6 +263,7 @@ Log lines go to the VoiceMode server's stderr, prefixed `voxeno_fluid` / `voxeno
 - `voxeno_enroll.py`: records you for 30 s and stores your voice profile.
 - `speaker_eval.py`: how well the voice check tells you from others, on a recording of you (`voxeno_enroll.py --keep`).
 - `speaker_sim.py`: silent test of listening with the voice check, with synthetic voices.
+- `language_eval.py`: how sure TOM's server is that speech is English, for English and foreign synthetic voices.
 - `voxeno_turn_check.py`: checks the feature code against `transformers` and times both models. Its own environment: `uvx --with onnxruntime --with transformers --with scipy python -I -u voxeno_turn_check.py [wav]`.
 - `turn_compare.py`: old and new voice detection and end-of-turn decision side by side, on wav files or debug sessions.
 - `fluid_sim.py`: silent end-to-end test, with `--baseline` for stock VoiceMode and `-v` for endpointer traces.

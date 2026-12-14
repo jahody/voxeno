@@ -411,6 +411,17 @@ def is_own_echo(text, spoken):
     return any(said[i:i + n] == heard for i in range(max(0, len(said) - n - 1), len(said) - n + 1))
 
 
+def repeats_message(text, message):
+    """What cut Claude's reply is the reply itself, picked up by the mic: at least three words in a row of it, and
+    nearly nothing else (2026-12-04: "To get it onto Tom, I..." while Claude said "To get it onto Tom, I'd push")."""
+    import difflib
+    heard, said = _words(text), _words(message or "")
+    if len(heard) < 3:
+        return False
+    blocks = [b.size for b in difflib.SequenceMatcher(None, heard, said, autojunk=False).get_matching_blocks()]
+    return max(blocks) >= 3 and sum(b for b in blocks if b >= 2) >= 0.8 * len(heard)
+
+
 # A lone opener ("Hey.", "So.", "Okay.") is usually followed by more: the user's live "Hey, ... what's the time?"
 # had a ~1 s pause after "Hey" (2026-11-25 23:03) and was cut in two at 600 ms. Such turns, and short ones that
 # start with a barge-in ("Wait, stop." ... "I have a question"), wait OPENER_MS instead.
@@ -541,6 +552,15 @@ def voice_response(res):
     return m.group(1).strip() if m else None
 
 
+ALONE_FILE = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "voxeno", "alone")
+
+
+def alone():
+    """The user said nobody else is around: no voice check and no language check. Claude asks when voice mode starts
+    and creates or deletes the file; it counts from the next check on, without a restart."""
+    return os.path.exists(ALONE_FILE)
+
+
 class _Stt:
     """Speculative transcription on the STT server VoiceMode uses (TOM), through one kept-alive connection."""
 
@@ -584,13 +604,15 @@ class _Stt:
 
 
 class _Job(threading.Thread):
-    def __init__(self, stt, audio, n_frames, final=True, smart=None, spk=None):
+    def __init__(self, stt, audio, n_frames, final=True, smart=None, spk=None, ask_english=False):
         super().__init__(name="voxeno-stt", daemon=True)
         self.stt, self.audio, self.n_frames, self.final = stt, audio, n_frames, final
         self.smart = smart                           # Smart Turn, asked alongside the transcription
         self.spk = spk                               # the user's voice profile, compared alongside it too
-        self.en = None                               # how likely it is English (asked while the user talks)
+        self.en = None                               # how likely it is English (asked while the user talks, or
+        self.ask_english = ask_english               # with the transcription of a turn too short for that)
         self.voice = None                            # similarity to the user's voice (None: can't tell)
+        self.short = None                            # the same for speech too short for that: a rough guess (-1: none)
         self.stale = False
         self.text = None; self.size = 0; self.ms = 0.0
         self.p = None                                # Smart Turn: probability that the turn sounds finished
@@ -605,23 +627,40 @@ class _Job(threading.Thread):
 
     def _ask_speaker(self):
         try:
-            self.voice = self.spk.score(models()["vt"].to16k(self.audio))[0]
+            x = models()["vt"].to16k(self.audio)
+            self.voice = self.spk.score(x)[0]
+            if self.voice is None:
+                s = self.spk.score(x, SHORT_S)[0]
+                self.short = -1.0 if s is None else s
         except Exception as exc:
             log.warning(f"voxeno_fluid: voice check failed: {exc!r}")
+
+    def _ask_english(self):
+        try:
+            self.en = self.stt.english(self.audio[-4 * SR:])
+        except Exception as exc:
+            log.warning(f"voxeno_fluid: language check failed: {exc!r}")
 
     def other_voice(self):
         """Someone else is talking (a video, another person). In doubt it is the user."""
         return self.voice is not None and self.voice < SPEAKER_MIN
 
+    def doubtful(self):
+        """Too short to be sure whose voice it is, and nothing says it is the user's. Enough to ignore an
+        interruption (the reply goes on), not an answer. "Stop" and "wait" always count."""
+        return (self.short is not None and self.short < SHORT_MIN and self.text is not None
+                and not STOP_WORDS & set(_words(self.text)))
+
     def run(self):
         t0 = time.perf_counter()
         side = []                                    # on JERRY's CPU, while the request to TOM is under way
-        for model, ask in ((self.smart, self._ask_smart), (self.spk, self._ask_speaker)):
+        for model, ask in ((self.smart, self._ask_smart), (self.spk, self._ask_speaker),
+                           (self.ask_english or None, self._ask_english)):
             if model is not None:                    # Smart Turn ~60 ms, the voice check ~100-250 ms
                 side.append(threading.Thread(target=ask, name="voxeno-side", daemon=True))
                 side[-1].start()
         try:
-            if not self.final and self.stt.can_tell_language and len(self.audio) >= LANG_MIN_S * SR:
+            if not self.final and self.stt.can_tell_language and not alone() and len(self.audio) >= LANG_MIN_S * SR:
                 self.en = self.stt.english(self.audio[-4 * SR:])
             else:
                 self.text, self.size = self.stt.transcribe(self.audio)
@@ -633,9 +672,14 @@ class _Job(threading.Thread):
         self.done.set()
 
 
-ENGLISH_MIN = 0.2                # a turn whose English probability never reached this is in another language
+ENGLISH_MIN = 0.5                # a turn whose English probability never reached this is in another language (live on
+                                 # 2026-12-04: the user's English 0.97 or more, other speech in the room mostly < 0.3)
 LANG_MIN_S = 1.2                 # with less speech than this (0.3 s before its start included) Whisper can't tell
+LANG_FINAL_S = 1.35              # a turn this long (0.75 s of speech, and 0.6 s of pause around it) is checked at its
+                                 # end if no check ran before; with less, English "Stop." scored 0.01
 SPEAKER_MIN = 0.3                # similarity to the user's voice below which a turn is someone else's
+SHORT_S, SHORT_MIN = 0.5, 0.2    # an interruption with under 1 s of speech needs this much speech and similarity
+STOP_WORDS = {"stop", "wait"}     # ... unless it has one of these words
 
 ROLL_S = 1.0                     # while the user talks, transcribe what there is this often (results unused): the
                                  # speech server answers in ~0.5 s when busy but ~0.85 s after 2 s idle, so this
@@ -675,6 +719,12 @@ class Endpointer:
                 self.lag_ms = SILERO_LAG_MS
             except Exception as exc:
                 log.warning(f"voxeno_fluid: Silero VAD not started, using webrtcvad: {exc!r}")
+
+    def _doubtful(self, el, job, frames):
+        """A short interruption that may not be the user's: report no speech, and Claude's reply goes on."""
+        self.trace.append((el, "ignored", f"short, voice {job.short:.2f}: {job.text!r}"))
+        log.info(f"voxeno_fluid: ignored, short interruption (voice {job.short:.2f})")
+        return np.concatenate(frames), False, None
 
     def _classify(self, f):
         """(strong, speechy) for one frame. A webrtcvad instance kept for a whole turn adapts to the room and then
@@ -758,15 +808,23 @@ class Endpointer:
                 job = None
             # one transcription in flight at a time: TOM runs them one after another anyway
             if job is None and silence >= self.spec_ms:
-                job = _Job(self.stt, np.concatenate(frames[start:]), n, smart=self.smart, spk=self.spk)
+                by_self = alone()
+                short = (english is None and (n - start) * 0.03 >= LANG_FINAL_S and self.stt.can_tell_language
+                         and not by_self)
+                job = _Job(self.stt, np.concatenate(frames[start:]), n, smart=self.smart,
+                           spk=None if by_self else self.spk, ask_english=short)
                 self.trace.append((el, "spec", f"{(n - start) * 0.03:.1f}s"))
             elif job is None and silence == 0 and (last_roll is None or el - last_roll >= ROLL_S):
                 job = _Job(self.stt, np.concatenate(frames[start:]), n, final=False); last_roll = el
             if (job is not None and job.final and not job.stale and silence >= self.long_ms and el >= self.min_duration):
                 job.done.wait(2.0)                   # the turn is about to end on silence: whose voice was it?
-            foreign = english is not None and english < ENGLISH_MIN
-            if job is not None and job.final and not job.stale and job.done.is_set() and (job.other_voice() or foreign):
-                why = f"other voice ({job.voice:.2f})" if job.other_voice() else f"not English ({english:.2f})"
+            foreign = english is not None and english < ENGLISH_MIN and not alone()
+            echo = (job is not None and job.final and job.done.is_set() and getattr(src, "speaking", False)
+                    and repeats_message(job.text or "", " ".join(_spoken["pieces"])))
+            if (job is not None and job.final and not job.stale and job.done.is_set()
+                    and (job.other_voice() or foreign or echo)):
+                why = (f"other voice ({job.voice:.2f})" if job.other_voice() else
+                       f"not English ({english:.2f})" if foreign else "Claude's own words")
                 self.trace.append((el, "ignored", f"{why}: {job.text!r}"))
                 log.info(f"voxeno_fluid: ignored, {why}")
                 if getattr(src, "speaking", False):  # it cut Claude's reply: report no speech, and the reply goes on
@@ -788,10 +846,14 @@ class Endpointer:
                     continue
                 need = turn_end_ms(text, job.p, self.end_ms, bool(getattr(src, "speaking", False)), self.mode)
                 if need is not None and silence >= need and el >= MIN_FINISHED:
+                    if getattr(src, "speaking", False) and job.doubtful():
+                        return self._doubtful(el, job, frames[start:])
                     self.trace.append((el, "end", f"finished: {text!r}")); result = job; self.finished = True; break
             if silence >= self.long_ms and el >= self.min_duration:
                 if job is not None and job.final and not job.stale:
                     job.done.wait(2.0)
+                    if getattr(src, "speaking", False) and job.doubtful():
+                        return self._doubtful(el, job, frames[start:])
                     if job.text is not None:
                         result = job
                 self.trace.append((el, "end", f"silence: {(result.text if result else None)!r}")); break
@@ -894,7 +956,7 @@ def play_clip(clip):
 # Spoken by JERRY's Claude Code hooks through the same speakers ("All done" at the end of every task): not the user.
 IGNORED_PHRASES = {" ".join(_words(p)) for p in
                    os.environ.get("VOXENO_IGNORE_PHRASES", "All done;Permission needed").split(";") if p.strip()}
-LATE_S = 120.0                   # after the user's turn or a spoken update, keep listening this long: what the
+LATE_S = 900.0                   # after the user's turn or a spoken update, keep listening this long: what the
                                  # user says while Claude works goes to Claude with its next converse call
                                  # (6 s until 2026-11-27, and only after a turn that ended on a finished sentence)
 
@@ -1201,7 +1263,7 @@ def install():
                 await asyncio.get_running_loop().run_in_executor(None, tail.done.wait, 90.0)
             else:
                 tail.stop_ev.set()
-            if tail.text and tail.t_done is not None and time.perf_counter() - tail.t_done < 30.0:
+            if tail.text and tail.t_done is not None and time.perf_counter() - tail.t_done < LATE_S:
                 log.info(f"voxeno_fluid: the user went on talking: {tail.text!r}; this message is not spoken")
                 start_keep_warm()
                 note = ("Not spoken: the user went on talking after their last words, so this message was dropped. "

@@ -73,7 +73,7 @@ class Speaker:
         self.profile = np.load(PROFILE)
         embed(np.random.default_rng(0).normal(0, 0.01, SR16).astype(np.float32))      # the first run is slow
 
-    def score(self, x16):
+    def score(self, x16, min_s=MIN_S):
         """(similarity to the user's voice, or None when there is too little speech to tell; seconds of speech).
         A long turn is judged by its start and its end and the better one counts, so that someone else talking in
         one part of it doesn't cost the user their words."""
@@ -83,7 +83,7 @@ class Speaker:
         for v in map(voiced, parts):
             s = len(v) / SR16
             longest = max(longest, s)
-            if s >= self.MIN_S:
+            if s >= min_s:
                 best = max(best if best is not None else -1.0, float(embed(v) @ self.profile))
         return best, longest
 

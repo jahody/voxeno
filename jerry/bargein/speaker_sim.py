@@ -61,17 +61,28 @@ CASES = {                        # audio, does it start as an interruption, what
     "user": ([0.5, ask], False),
     "user, English": ([0.5, ask], False, 0.97),
     "user, Czech": ([0.5, ask], False, 0.03),
+    "short Czech": ([0.5, tts(USER, "Come here, please.")], False, 0.03),
     "short yes": ([0.5, yes], False),
     "other only": ([0.5, video], False),
     "other, user": ([0.5, video, 1.5, ask], False),
     "user, other": ([0.5, ask, 0.2, video], False),
     "other cuts in": ([video], True),
+    "user cuts in": ([ask], True),
+    "alone, other": ([0.5, video], False),             # "alone": both checks are off, so everyone is heard
+    "alone, Czech": ([0.5, ask], False, 0.03),
+    "short, other": ([tts(OTHER, "It's better.")], True),
+    "short, user": ([tts(USER, "It's better.")], True),
+    "other: stop": ([tts(OTHER, "Stop.")], True),      # "stop" and "wait" always count
+    "alone, short": ([tts(OTHER, "It's better.")], True),
+    "echo cuts in": ([ask], True),                     # in "the user's" voice, so that only the words give it away
 }
 print("voice check:", "on" if vf.models()["spk"] is not None else "OFF")
 for name, (parts, speaking, *en) in CASES.items():
     stt = vf._Stt()
     if en:
         stt.can_tell_language = True; stt.english = lambda audio, p=en[0]: p
+    vf._spoken["pieces"] = ["I am done.", "Can you also check the logs on the desktop?", "Then we go on."] if "echo" in name else []
+    vf.alone = lambda a=name.startswith("alone"): a
     ep = vf.Endpointer(stt, 3, 300, 600, 2000)
     src = Source(parts, speaking)
     audio, detected, spec = ep.run(src, 14.0)
