@@ -2,6 +2,25 @@
 
 Voice mode for [Claude Code](https://claude.com/claude-code), with speech recognition and speech synthesis running on your own GPU instead of a paid cloud API.
 
+```mermaid
+flowchart LR
+  you(["🎤 You speak"]) -- "audio" --> stt["<b>Whisper</b><br/>speech → text<br/>0.35 s"]
+  stt -- "text" --> cc["<b>Claude Code</b><br/>thinks and works"]
+  cc -- "reply" --> tts["<b>Kokoro</b><br/>text → speech<br/>0.15 s"]
+  tts -- "audio" --> hear(["🔈 You hear it"])
+
+  hook["<b>Hook</b><br/>before each<br/>voice turn"] -- "/start" --> gate["<b>Gate</b><br/>wakes the GPU<br/>server in ~8 s,<br/>stops it after<br/>15 min idle"]
+  gate -. "start / stop" .-> stt
+  gate -.-> tts
+
+  classDef laptop fill:#eef4ff,stroke:#4a6fd1,color:#111
+  classDef gpu fill:#eaf7ea,stroke:#3a8a3a,color:#111
+  class you,cc,hear,hook laptop
+  class stt,tts,gate gpu
+```
+
+Blue runs on the laptop, green on the desktop's GPU. Each voice turn is one pass from left to right. Before it, a hook asks the gate to wake the speech server; after 15 quiet minutes the gate stops it again.
+
 You talk to Claude Code on a laptop through [VoiceMode](https://github.com/mbailey/voicemode). The speech work runs on a desktop with an NVIDIA GPU, reached over [Tailscale](https://tailscale.com). The desktop runs the speech server only while voice mode is in use: it starts in about 8 s when a voice turn needs it and stops after 15 minutes of quiet, so the GPU and RAM are free the rest of the day.
 
 In this repo the desktop is called **TOM** (folder `tom/`) and the laptop **JERRY** (folder `jerry/`). Both are Windows 11; the desktop has an RTX 3060 12 GB and 16 GB RAM.
